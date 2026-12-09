@@ -293,6 +293,7 @@ in
               src = "lan";
               dest = "wan";
             }
+            { src = "lan"; dest = "lanonly"; }
             { src = "guest"; dest = "wan"; }
             { src = "lanonly"; dest = "lan"; }
           ];
