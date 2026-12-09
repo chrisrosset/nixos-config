@@ -15,6 +15,11 @@
     suffix = 5;
     mac = "84:47:09:A2:1A:01";
   };
+  switch = {
+    hostname = "switch";
+    suffix = 7;
+    mac = "28:94:01:87:6A:97";
+  };
   apA = {
     hostname = "gl-b3000-a";
     suffix = 8;

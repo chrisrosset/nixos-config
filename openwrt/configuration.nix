@@ -399,6 +399,7 @@ in
           host = map mkReservation [
             hosts.morgoth
             hosts.ecolite
+            hosts.switch
             hosts.apA
             hosts.apB
             hosts.coordinator
