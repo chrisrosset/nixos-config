@@ -6,10 +6,10 @@ let
   logging = import ../data/logging.nix;
   lan = {
     # Be very careful when changing these values.
-    prefix = "10.166.0";
+    prefix = "10.166";
     domain = "lan";
   };
-  ipv4 = host: "${lan.prefix}.${toString host.suffix}";
+  ipv4 = host: "${lan.prefix}.${toString (host.subnet or 0)}.${toString host.suffix}";
   fqdn = host: "${host.hostname}.${lan.domain}";
   mkReservation = host: {
     name = host.hostname;
@@ -27,7 +27,7 @@ let
   vlanInterface = id: {
     device = "br-lan.${toString id}";
     proto = "static";
-    ipaddr = "10.166.${toString id}.1";
+    ipaddr = ipv4 { subnet = id; suffix = 1; };
     netmask = "255.255.255.0";
     ip6assign = "64";
   };

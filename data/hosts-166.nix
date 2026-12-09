@@ -1,5 +1,5 @@
 # This data is used to create the DHCP static leases.
-# Suffix is the final octet of the IPv4 address.
+# Suffix is the final octet; subnet is the third octet (default 0).
 {
   router = {
     hostname = "router";
@@ -47,6 +47,7 @@
   };
   camera = {
     hostname = "amc04759-ffa3ef";
+    subnet = 20;
     suffix = 75;
     mac = "9C:8E:CD:24:53:DA";
   };
