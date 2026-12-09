@@ -80,7 +80,6 @@ in
     certs."${domain}" = {
       domain = domain;
       dnsProvider = "ovh";
-      dnsPropagationCheck = true;
       environmentFile = "/root/ovh-credentials.txt";
       extraDomainNames = [ "*.${subdomain}.${domain}" ];
     };

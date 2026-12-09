@@ -29,7 +29,6 @@
       domain = "rosset.org.uk";
       extraDomainNames = [ "*.rosset.org.uk" ];
       dnsProvider = "ovh";
-      dnsPropagationCheck = true;
       environmentFile = "/root/ovh-credentials.txt";
     };
 
@@ -37,7 +36,6 @@
       domain = "rosset.pl";
       extraDomainNames = [ "*.rosset.pl" "*.home.rosset.pl" ];
       dnsProvider = "ovh";
-      dnsPropagationCheck = true;
       environmentFile = "/root/ovh-credentials.txt";
     };
   };

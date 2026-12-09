@@ -7,6 +7,9 @@
 
   roles.server = true;
 
+  # The generic SD-image profile enables ZFS, but this host does not use it.
+  boot.supportedFilesystems.zfs = false;
+
   networking = {
     hostName = "pippin";
     firewall.enable = true;

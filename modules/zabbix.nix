@@ -12,6 +12,8 @@ lib.mkMerge [
   (lib.mkIf config.roles.server {
     services.zabbixAgent = {
       enable = true;
+      # Keep agents compatible until ecolite's Zabbix server is upgraded last.
+      package = pkgs.zabbix60.agent;
       openFirewall = true;
       server = lib.concatStringsSep "," (
         [ "ecolite" ]
