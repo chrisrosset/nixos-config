@@ -24,6 +24,37 @@ let
     { name = "zigbee-coordinator"; host = hosts.coordinator; }
   ];
 
+  vlanInterface = id: {
+    device = "br-lan.${toString id}";
+    proto = "static";
+    ipaddr = "10.166.${toString id}.1";
+    netmask = "255.255.255.0";
+    ip6assign = "64";
+  };
+  vlanZone = name: {
+    inherit name;
+    network = [ name ];
+    input = "REJECT";
+    output = "ACCEPT";
+    forward = "REJECT";
+  };
+  vlanClientRules = src: [
+    { name = "Allow-${src}-DNS"; inherit src; proto = "tcp udp"; dest_port = "53"; target = "ACCEPT"; }
+    { name = "Allow-${src}-DHCP"; inherit src; proto = "udp"; dest_port = "67"; family = "ipv4"; target = "ACCEPT"; }
+    { name = "Allow-${src}-DHCPv6"; inherit src; proto = "udp"; dest_port = "547"; family = "ipv6"; target = "ACCEPT"; }
+    {
+      name = "Allow-${src}-ICMPv6";
+      inherit src;
+      proto = "icmp";
+      family = "ipv6";
+      icmp_type = [
+        "router-solicitation" "neighbour-solicitation" "neighbour-advertisement"
+        "destination-unreachable" "packet-too-big" "time-exceeded" "bad-header" "unknown-header-type"
+      ];
+      target = "ACCEPT";
+    }
+  ];
+
   # Shared clock and logging policy; hostnames, compatibility, and LEDs stay local.
   systemSettings = {
     timezone = "EST5EDT,M3.2.0,M11.1.0";
@@ -178,12 +209,15 @@ in
               netmask = "255.0.0.0";
             };
             lan = {
-              device = "br-lan";
+              device = "br-lan.1";
               proto = "static";
               netmask = "255.255.255.0";
-              ip6assign = "60";
+              ip6assign = "64";
+              ip6hint = "0";
               ipaddr = ipv4 hosts.router;
             };
+            guest = vlanInterface 10;
+            lanonly = vlanInterface 20 // { ip6class = [ "local" ]; };
             wan = {
               proto = "dhcp";
               device = "wan";
@@ -217,9 +251,14 @@ in
               ipv6 = "1";
             }
           ];
+          # Only lan4 (switch port 8) carries the two tagged Wi-Fi networks.
+          bridge-vlan = [
+            { device = "br-lan"; vlan = "1"; ports = [ "lan1:u*" "lan2:u*" "lan3:u*" "lan4:u*" ]; }
+            { device = "br-lan"; vlan = "10"; ports = [ "lan4:t" ]; }
+            { device = "br-lan"; vlan = "20"; ports = [ "lan4:t" ]; }
+          ];
         };
 
-        # Preserve the current routed LAN/WAN policy, including stock IPsec rules.
         firewall = {
           defaults = [
             {
@@ -246,14 +285,26 @@ in
               mtu_fix = "1";
               network = [ "wan" "wan6" ];
             }
+            (vlanZone "guest")
+            (vlanZone "lanonly")
           ];
           forwarding = [
             {
               src = "lan";
               dest = "wan";
             }
+            { src = "guest"; dest = "wan"; }
+            { src = "lanonly"; dest = "lan"; }
           ];
           rule = [
+            {
+              name = "Block-LANOnly-Switch";
+              src = "lanonly";
+              dest = "lan";
+              dest_ip = ipv4 hosts.switch;
+              proto = "all";
+              target = "REJECT";
+            }
             {
               name = "Block-Switch-WAN";
               src = "lan";
@@ -359,7 +410,7 @@ in
               proto = "udp";
               target = "ACCEPT";
             }
-          ];
+          ] ++ vlanClientRules "guest" ++ vlanClientRules "lanonly";
         };
 
         # Unlike the APs, the router serves DHCPv4, DHCPv6, RA, and local DNS.
@@ -386,8 +437,8 @@ in
               ];
             }
           ];
-          dhcp.lan = {
-            interface = "lan";
+          dhcp = lib.genAttrs [ "lan" "guest" "lanonly" ] (interface: {
+            inherit interface;
             start = "100";
             limit = "150";
             leasetime = "12h";
@@ -396,7 +447,7 @@ in
             ra = "server";
             ra_slaac = "1";
             ra_flags = [ "managed-config" "other-config" ];
-          };
+          });
           odhcpd.odhcpd = {
             maindhcp = "0";
             leasefile = "/tmp/odhcpd.leases";

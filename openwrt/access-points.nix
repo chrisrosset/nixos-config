@@ -9,16 +9,15 @@
 }:
 
 let
-  wifiInterface = radio: {
+  wifiInterface = radio: network: ssid: mobilityDomain: {
     device = radio;
-    network = "lan";
+    inherit network ssid;
     mode = "ap";
-    ssid = "LAN-of-the-Free";
     encryption = "psk2";
     key._secret = "wifi_password";
     ieee80211r = "1";
-    # Shared across both bands and APs; matches the previously derived domain.
-    mobility_domain = "ec19";
+    # Each SSID shares its roaming domain across bands and APs.
+    mobility_domain = mobilityDomain;
     ft_over_ds = "0";
     ft_psk_generate_local = "1";
   };
@@ -95,7 +94,7 @@ let
 
         # LAN-only AP policy: preserve LAN access and reject other input/forwarding.
         # No logical WAN exists, so omit WAN rules, NAT, and inter-zone forwarding.
-        # Not client isolation; revisit before adding routed networks or VLANs.
+        # Guest and local SSIDs are bridged only; the router enforces their policy.
         firewall = {
           defaults = [
             {
@@ -123,9 +122,11 @@ let
               netmask = "255.0.0.0";
             };
             lan = {
-              device = "br-lan";
+              device = "br-lan.1";
               proto = "dhcp";
             };
+            guest = { device = "br-lan.10"; proto = "none"; };
+            lanonly = { device = "br-lan.20"; proto = "none"; };
           };
           globals.globals = {
             ula_prefix = ulaPrefix;
@@ -140,6 +141,12 @@ let
               # Preserve DHCP reservations across firmware/port-MAC changes.
               macaddr = lib.toLower host.mac;
             }
+          ];
+          # The physical WAN jack is the switch uplink on both APs.
+          bridge-vlan = [
+            { device = "br-lan"; vlan = "1"; ports = [ "lan1:u*" "lan2:u*" "wan:u*" ]; }
+            { device = "br-lan"; vlan = "10"; ports = [ "wan:t" ]; }
+            { device = "br-lan"; vlan = "20"; ports = [ "wan:t" ]; }
           ];
         };
 
@@ -165,8 +172,12 @@ let
             };
           };
           wifi-iface = {
-            ap_2g = wifiInterface "radio0";
-            ap_5g = wifiInterface "radio1";
+            ap_2g = wifiInterface "radio0" "lan" "LAN-of-the-Free" "ec19";
+            ap_5g = wifiInterface "radio1" "lan" "LAN-of-the-Free" "ec19";
+            guest_2g = wifiInterface "radio0" "guest" "LAN-of-the-Free-Guest" "ec10";
+            guest_5g = wifiInterface "radio1" "guest" "LAN-of-the-Free-Guest" "ec10";
+            local_2g = wifiInterface "radio0" "lanonly" "LAN-of-the-Free-Local" "ec20";
+            local_5g = wifiInterface "radio1" "lanonly" "LAN-of-the-Free-Local" "ec20";
           };
         };
 
