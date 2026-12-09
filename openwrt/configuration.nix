@@ -255,6 +255,15 @@ in
           ];
           rule = [
             {
+              name = "Block-Switch-WAN";
+              src = "lan";
+              dest = "wan";
+              src_mac = hosts.switch.mac;
+              family = "any";
+              proto = "all";
+              target = "REJECT";
+            }
+            {
               name = "Allow-DHCP-Renew";
               src = "wan";
               proto = "udp";
