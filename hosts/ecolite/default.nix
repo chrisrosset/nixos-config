@@ -57,7 +57,7 @@ in
   networking = {
     hostName = "ecolite";
     firewall = {
-      enable = true;
+      enable = false;
       allowedTCPPorts = [
         ports.samba
         ports.homeassistant
