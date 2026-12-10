@@ -82,5 +82,11 @@ in
 
   time.timeZone = "UTC";
 
+  # TODO: Restore Fish once its chacha20 SSE4.1 bug is fixed for this N54L CPU.
+  # See ../kraken/default.nix for the upstream fix and checks; run them on Tiamat
+  # before removing both overrides below.
+  programs.fish.enable = false;
+  users.users.ctr.shell = pkgs.bashInteractive;
+
   system.stateVersion = "22.11";
 }
