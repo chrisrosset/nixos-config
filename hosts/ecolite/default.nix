@@ -96,7 +96,7 @@ in
       ];
     };
 
-    tailscale.extraSetFlags = [ "--advertise-routes=10.166.0.0/24" ];
+    tailscale.extraSetFlags = [ "--advertise-routes=10.166.0.0/16" ];
 
     samba = {
       enable = true;

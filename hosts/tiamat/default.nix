@@ -17,6 +17,8 @@ in
   };
 
   services = {
+    tailscale.extraSetFlags = [ "--advertise-routes=10.39.0.0/16" ];
+
     syncthing = {
       enable = true;
       dataDir = "/srv/raid/export/syncthing";
