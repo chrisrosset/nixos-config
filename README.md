@@ -40,7 +40,8 @@ Site [166](./openwrt/166/) uses `deploy-router`, `deploy-gl-b3000-a` and
 `deploy-gl-b3000-b`.
 
 Site [39](./openwrt/39/router.nix) uses `deploy-router-39` for the wired-only
-TL-WR1043ND v4. Its LAN is `10.39.0.0/24`, with gateway `10.39.0.1` and DHCP
+TL-WR1043ND v4. Its LAN is `10.39.0.0/24`, with gateway `10.39.0.1` and local
+DNS domain `39.home.arpa` (e.g. `tiamat.39.home.arpa`). DHCP issues one-hour
 leases from `.100` through `.249`. Add reservations with a hostname, suffix and
 MAC in [`data/hosts-39.nix`](./data/hosts-39.nix).
 SSH is key-only for the keys from `tiamat` and `lemur`.

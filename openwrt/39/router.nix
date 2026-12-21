@@ -8,6 +8,7 @@ let
     authorizedKeys = [ sshKeys.ctr.lemur sshKeys.ctr.tiamat ];
   };
   routerIp = common.ipv4 hosts.router;
+  domain = "39.home.arpa";
   switchLed = name: port_mask: {
     inherit name port_mask;
     sysfs = "green:${lib.toLower name}";
@@ -95,7 +96,8 @@ common.sharedManagement // {
     dhcp = {
       dnsmasq = [
         (common.dnsmasq // {
-          local = "/${common.dnsmasq.domain}/";
+          inherit domain;
+          local = "/${domain}/";
           boguspriv = "1";
           filterwin2k = "0";
           nonegcache = "0";
@@ -105,7 +107,7 @@ common.sharedManagement // {
           filter_a = "0";
         })
       ];
-      dhcp.lan = common.dhcpServer "lan";
+      dhcp.lan = common.dhcpServer "lan" // { leasetime = "1h"; };
       dhcp.wan = { interface = "wan"; ignore = "1"; };
       inherit (common) odhcpd;
       host = map common.mkReservation (lib.filter (host: host ? mac) (builtins.attrValues hosts));
