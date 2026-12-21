@@ -107,7 +107,11 @@ common.sharedManagement // {
           filter_a = "0";
         })
       ];
-      dhcp.lan = common.dhcpServer "lan" // { leasetime = "1h"; };
+      dhcp.lan = common.dhcpServer "lan" // {
+        leasetime = "1h";
+        # Tenda APs can answer DHCP while the router is rebooting.
+        force = "1";
+      };
       dhcp.wan = { interface = "wan"; ignore = "1"; };
       inherit (common) odhcpd;
       host = map common.mkReservation (lib.filter (host: host ? mac) (builtins.attrValues hosts));
